@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>타로 첫걸음</title>
+<style>
+:root{color-scheme:dark;--bg:#131320;--panel:#222136;--ink:#fbf5e7;--muted:#cec4da;--gold:#f0c987}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#382449,transparent 60%),var(--bg);color:var(--ink);font:1rem/1.65 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:32px 20px 70px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}header strong,a,.accent{color:var(--gold)}nav{display:flex;gap:8px;flex-wrap:wrap}button{font:inherit;color:inherit;background:#302943;border:1px solid #685677;padding:8px 15px;border-radius:10px;cursor:pointer}button:hover,button[aria-pressed=true]{background:var(--gold);color:#21182a}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:4px}button:disabled{cursor:default}h1{font-size:clamp(2rem,6vw,4.25rem);line-height:1.12;margin:.35em 0}h2,h3{line-height:1.25}p{color:var(--muted)}.hero{padding:56px 0 32px}.panel,details{background:var(--panel);border:1px solid #51435e;border-radius:16px;padding:20px}summary{cursor:pointer;font-weight:700}summary span{color:var(--gold);display:block;font-weight:400}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.primary{background:var(--gold);color:#21182a;font-weight:700}.answers{display:grid;gap:10px;margin:20px 0}.answers button{text-align:left}.correct{border:2px solid #b9e3a5}.wrong{border:2px solid #ffa9a6}footer{margin-top:32px}section:focus{outline:none}@media(max-width:520px){header{align-items:flex-start;flex-direction:column}.hero{padding-top:32px}}
+
+:root{--bg:#05091c;--panel:#19243a;--panel-edge:#778aaa;--field:#101a2e;--ink:#fff8e9;--muted:#dddced;--gold:#f4d68f;--sky-art:url("media/big-dipper.webp");--back-art:url("media/dipper-seal-card-back.webp");--mobile-sky-position:74%}
+body[data-theme="milky-way"]{--sky-art:url("media/blue-milky-way.webp");--back-art:url("media/galaxy-gate-card-back.webp");--panel:#15243e;--panel-edge:#7896c6;--field:#0e192d;--mobile-sky-position:76%}
+body[data-theme="crescent"]{--sky-art:url("media/violet-crescent.webp");--back-art:url("media/twin-crescents-card-back.webp");--panel:#31213d;--panel-edge:#977aaa;--field:#22162d;--mobile-sky-position:83%}
+body[data-theme="aurora"]{--sky-art:url("media/teal-aurora.webp");--back-art:url("media/celestial-compass-card-back.webp");--panel:#16343d;--panel-edge:#679a9d;--field:#10262d;--mobile-sky-position:77%}
+body[data-theme="horizon"]{--sky-art:url("media/starfall-horizon.webp");--back-art:url("media/moonlit-garden-card-back.webp");--panel:#29263e;--panel-edge:#9386a7;--field:#1c1c30;--mobile-sky-position:75%}
+body{background:var(--bg);isolation:isolate}
+.night-scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.night-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#05091c52,transparent 78%),linear-gradient(0deg,#05091c9e,transparent 45%)}
+.night-art{position:absolute;left:50%;top:50%;width:max(100vw,177.68dvh);height:max(100dvh,56.28vw);transform:translate(-50%,-50%);background:var(--sky-art) center/cover no-repeat}
+.night-spark{position:absolute;left:var(--x);top:var(--y);width:clamp(14px,2.4vw,31px);aspect-ratio:1;transform:translate(-50%,-50%);opacity:0;background:radial-gradient(circle,#fff5dd 0%,#ffd595a3 12%,#ffc97747 25%,transparent 68%);mix-blend-mode:screen;animation:night-twinkle 16s ease-in-out var(--delay) infinite}
+.night-spark::before,.night-spark::after{content:"";position:absolute;inset:47% 12%;background:linear-gradient(90deg,transparent,#fff5da,transparent)}
+.night-spark::after{transform:rotate(90deg)}
+body:not([data-theme="constellation"]) .night-spark{display:none}
+@keyframes night-twinkle{0%,11%,100%{opacity:0}5%{opacity:.85}}
+@media(max-aspect-ratio:4/3){
+  .night-art{inset:0;width:100%;height:100%;transform:none;background-position:var(--mobile-sky-position) center}
+  .night-spark{left:var(--mx);top:var(--my)}
+}
+@media(prefers-reduced-motion:reduce){.night-spark{animation:none}}
+main{max-width:1080px}
+header{padding-bottom:17px;border-bottom:1px solid #f4d68f44}
+button{background:#171f3b;border-color:#637297}
+.panel{border-color:var(--panel-edge)}
+.theme-toggle{display:flex;align-items:baseline;gap:5px 10px;flex-wrap:wrap;text-align:left;padding:5px 10px;background:var(--field);border-color:var(--panel-edge);color:var(--gold);font-weight:700}
+.theme-toggle:hover{background:var(--panel);color:var(--ink)}
+.theme-name{font-size:.82rem;font-weight:500;color:var(--muted)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,270px);align-items:center;gap:28px;min-height:410px;padding:38px 0 44px}
+.hero h1{font-family:Georgia,"Batang",serif;font-weight:700}
+.hero-card{justify-self:center;margin:0;text-align:center}
+.hero-card img{display:block;width:clamp(100px,16vw,156px);height:auto;margin:auto;border-radius:9px;border:1px solid var(--gold);box-shadow:0 0 50px #97a9ff62;transform:rotate(7deg)}
+.hero-card figcaption{margin-top:18px;color:var(--gold)}
+#deck{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.study-card,.quiz-layout{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;align-items:start}
+.study-card h2{font-size:1.2rem;margin:0 0 9px}
+.study-card p{margin:.4em 0 0}
+.card-art{display:block;width:100%;height:auto;aspect-ratio: .58;object-fit:contain;border-radius:7px}
+.study-card a{display:block}
+.quiz-layout{grid-template-columns:minmax(105px,170px) minmax(0,1fr);gap:clamp(12px,4vw,36px)}
+.quiz-layout h2{margin-top:0}
+.quiz-layout .answers{margin:12px 0}
+.references{padding:17px 21px;border:1px solid var(--panel-edge);border-left:3px solid var(--gold);border-radius:10px;background:var(--panel)}
+.references h2{margin:0 0 10px;font-size:1.15rem}
+.references ol{margin:0;padding-inline-start:1.5em;color:var(--muted)}
+.references li+li{margin-top:5px}
+.references li::marker{color:var(--gold);font-variant-numeric:tabular-nums}
+@media(max-width:520px){
+  .hero{min-height:0;grid-template-columns:minmax(0,1fr) 105px;gap:12px}
+  .hero h1{font-size:2rem}
+  .quiz-layout{grid-template-columns:1fr}
+  .quiz-layout>a{width:110px;justify-self:center}
+}
+
+.study-card button{margin-top:13px;padding:6px 11px;text-align:left;font-size:.9rem}
+#deck .study-art{margin:0;padding:0;border:0;background:none;display:block;width:100%;border-radius:7px}
+.lesson{width:min(1020px,calc(100% - 12px));height:calc(100dvh - 12px);margin:6px auto auto;overflow:hidden;padding:0;background:var(--field);color:var(--ink);border:1px solid var(--panel-edge);border-radius:12px}
+.lesson[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.lesson::backdrop{background:#030614bb}
+.lesson-header{position:relative;min-width:0;border-bottom:1px solid var(--panel-edge);background:var(--panel)}
+.lesson-close{position:absolute;top:7px;right:8px;margin:0}
+.lesson-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:9px clamp(10px,2vw,20px) 16px}
+.lesson-body:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.lesson-body h3:first-child{margin-top:0}
+.lesson-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(8px,1.25vw,14px);align-items:start;padding:8px clamp(8px,1.5vw,16px) 8px}
+.lesson-picker{display:grid;grid-template-columns:auto auto auto;gap:5px;align-items:center}
+.lesson-picker button{display:grid;place-items:center;width:40px;height:76px;padding:0;border-radius:7px;line-height:1;font-size:1.25rem;background:#293956;border:1px solid transparent;color:var(--gold)}
+.lesson-picker button:hover{background:#3b5076;color:var(--ink)}
+.lesson-picker .card-art{width:min(22vw,200px,21dvh);height:auto;box-shadow:0 8px 22px #03061480}
+.lesson-copy{min-width:0;align-self:start;padding:2px 0 0}
+.lesson-heading h2{padding-right:72px}
+.lesson-hero h2{font-size:clamp(1.4rem,4vw,2.65rem);margin:0;overflow-wrap:break-word}
+.lesson-keywords{margin:7px 0;color:var(--gold);font-size:clamp(1.08rem,2.5vw,1.4rem);font-weight:700;line-height:1.4}
+.lesson-summary{border-top:1px solid #b4bfd24d;padding-top:6px}
+.lesson-summary strong{display:block}
+.lesson-summary p{margin:3px 0 0;line-height:1.5}
+@media(max-width:640px){
+  .lesson-hero{padding:40px 7px 7px;gap:7px;align-items:start}
+  .lesson-picker{gap:3px}
+  .lesson-picker button{width:36px;height:58px;font-size:1rem}
+  .lesson-heading h2{padding-right:0}
+  .lesson-picker .card-art{width:min(21vw,120px,16dvh)}
+  .lesson-copy{display:contents}
+  .lesson-hero h2{font-size:clamp(1rem,4.5vw,1.4rem)}
+  .lesson-keywords{margin:6px 0 0;font-size:1rem}
+  .lesson-summary{grid-column:1/-1}
+}
+@media(max-height:500px){
+  .lesson-hero{padding:6px 8px;gap:6px}
+  .lesson-picker .card-art{width:min(20vw,15dvh)}
+  .lesson-copy{display:contents}
+  .lesson-heading{padding-right:74px}
+  .lesson-hero h2{font-size:1.15rem}
+  .lesson-keywords{margin:4px 0;font-size:1rem}
+  .lesson-summary{grid-column:1/-1}
+  .lesson-summary p{font-size:.875rem}
+}
+.lesson h3{margin:24px 0 10px;color:var(--gold)}
+.lesson dl{margin:0}
+.lesson dt{font-weight:700;margin-top:9px}
+.lesson dd{color:var(--muted);margin:2px 0 12px}
+.lesson-question{background:#f4d68f16;border-left:3px solid var(--gold);padding:12px 16px;margin-top:22px}
+.lesson-question p{margin:.3em 0 0}
+body:has(.lesson[open]){overflow:hidden}
+.suit-wands{color:#ffb778}
+.suit-cups{color:#f1a9d8}
+.suit-swords{color:#9dd7ff}
+.suit-pentacles{color:#b3df97}
+.study-range{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0 0 16px;color:var(--muted)}
+.study-range select{font:inherit;color:var(--ink);background:#171f3b;border:1px solid #637297;border-radius:8px;padding:6px 10px;max-width:100%}
+.study-range select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#deck [hidden]{display:none}
+#deck-count{margin:0}
+.daily-heading{margin-top:28px}
+.daily-date{color:var(--gold);margin:0}
+.daily-draw{max-width:680px}
+.daily-draw>p{margin:0 0 14px}
+.daily-name-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;max-width:420px;margin-bottom:16px}
+.daily-name-form label{grid-column:1/-1;font-weight:700}
+.daily-name-form input{min-width:0;font:inherit;padding:7px 11px;color:var(--ink);background:#171f3b;border:1px solid #637297;border-radius:8px}
+.daily-name-form input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.daily-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,3vw,24px)}
+.daily-choices .daily-card{aspect-ratio:.58;position:relative;display:block;width:100%;padding:0;border:0;border-radius:10px;background:none;perspective:850px}
+.daily-card-inner,.daily-card-face{position:absolute;inset:0;border-radius:inherit}
+.daily-card-inner{transform-style:preserve-3d;transition:transform .55s ease}
+.daily-card-face{display:grid;place-items:center;backface-visibility:hidden;overflow:hidden}
+.daily-card-back,.reading-fan .fan-card,.reading-fan .fan-deck{background:var(--field) var(--back-art) center/100% 100% no-repeat;border:1px solid #dcb77575}
+.daily-card-front{transform:rotateY(180deg);background:#11172e}
+.daily-card-front img{width:100%;height:100%;object-fit:contain}
+.daily-card:hover:not(:disabled) .daily-card-back,.reading-pick:hover:not(:disabled) .daily-card-back{filter:brightness(1.15)}
+.daily-card:disabled:not(.is-revealed){opacity:.45}
+.daily-card.is-revealed .daily-card-inner{transform:rotateY(180deg)}
+.daily-result{margin-top:22px}
+.daily-result h2{margin:0}
+.daily-result p:last-child{margin-bottom:0}
+.daily-question{padding:8px 0 8px 12px;border-left:3px solid var(--gold)}
+@media(prefers-reduced-motion:reduce){.daily-card-inner{transition:none}}
+.reading-form{display:grid;gap:9px;max-width:680px}
+.reading-form label{font-weight:700}
+.reading-subtopics{margin:2px 0 5px;padding:0;border:0;min-width:0}
+.reading-subtopics legend{margin-bottom:6px;font-weight:700}
+.reading-chips{display:flex;flex-wrap:wrap;gap:8px}
+.reading-chip{position:relative;animation:topic-arrive .32s ease-out var(--chip-delay) both}
+.reading-chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.reading-chip span{display:block;padding:6px 12px;border:1px solid #637297;border-radius:999px;background:#171f3b;color:var(--ink)}
+.reading-chip input:checked+span{background:var(--gold);border-color:var(--gold);color:#21182a}
+.reading-chip input:focus-visible+span{outline:2px solid var(--gold);outline-offset:3px}
+.reading-question-fields:not([hidden]){display:grid;gap:9px}
+@keyframes topic-arrive{from{transform:translateY(5px);opacity:0}}
+.reading-form textarea,.reading-form select{width:100%;padding:8px 11px;border:1px solid var(--panel-edge);border-radius:8px;background:var(--field);color:var(--ink);font:inherit}
+.reading-form textarea{min-height:96px;resize:vertical}
+.reading-form textarea:focus-visible,.reading-form select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.reading-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.reading-result{margin-top:24px}
+.reading-result h2{margin:0}
+.reading-prompt{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 16px}
+.reading-fan{position:relative;isolation:isolate;overflow:hidden;height:clamp(125px,29vw,285px);margin-top:18px;background:radial-gradient(ellipse at 50% 85%,#23284fbb,transparent 72%)}
+.reading-fan .fan-card,.reading-fan .fan-deck{position:absolute;left:var(--x,9%);top:var(--y,75%);width:clamp(27px,7vw,76px);aspect-ratio:.58;transform:translate(-50%,-50%) rotate(var(--angle,-50deg));border-radius:7px;box-shadow:2px 2px 6px #050917a0}
+.reading-fan .fan-card{animation:reading-fan-out 1.05s cubic-bezier(.23,.65,.33,1) var(--delay) both}
+.reading-fan .fan-deck{box-shadow:inset 0 0 0 4px #191d35,3px 3px #92764e,6px 6px #2c3354,9px 9px #746140}
+@keyframes reading-fan-out{from{left:9%;top:75%;transform:translate(-50%,-50%) rotate(-50deg)}}
+.reading-grid,.reading-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,20px)}
+.reading-grid{margin:14px 0 16px}
+.reading-slot{display:grid;justify-items:center;align-content:start;gap:8px;min-width:0}
+.reading-slot h3{margin:0;color:var(--gold);font-size:clamp(.88rem,2.5vw,1.12rem)}
+.reading-slot .reading-pick{position:relative;display:block;width:min(100%,188px);aspect-ratio:.58;padding:0;border:0;border-radius:10px;background:none;perspective:950px}
+.reading-pick .daily-card-inner{transition:transform .85s cubic-bezier(.25,.65,.25,1)}
+.reading-pick.is-revealed .daily-card-inner{transform:rotateY(180deg)}
+.reading-pick:disabled:not(.is-revealed){opacity:.68}
+.reading-pick:not(:disabled) .daily-card-back{box-shadow:0 0 19px #f4d68f75}
+.reading-note{padding:14px;overflow-wrap:anywhere}
+.reading-note h3{margin:0 0 6px;font-size:1.1rem}
+.reading-note p{margin:6px 0 0}
+.reading-note small{color:var(--gold)}
+.reading-status{margin:0;color:var(--gold)}
+.reading-reflection{margin-top:12px}
+.reading-reflection p{margin:5px 0 0}
+@media(max-width:600px){.reading-notes{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.reading-fan .fan-card,.reading-chip{animation:none}.reading-pick .daily-card-inner{transition:none}}
+</style>
+<body data-theme="constellation">
+<div class="night-scene" aria-hidden="true">
+  <div class="night-art">
+    <span class="night-spark" style="--x:14.03%;--y:21.8%;--mx:16%;--my:18%;--delay:0s"></span>
+    <span class="night-spark" style="--x:92.3%;--y:11.9%;--mx:83%;--my:15%;--delay:2s"></span>
+    <span class="night-spark" style="--x:25.84%;--y:42.6%;--mx:24%;--my:41%;--delay:4s"></span>
+    <span class="night-spark" style="--x:63.82%;--y:35.6%;--mx:70%;--my:37%;--delay:6s"></span>
+    <span class="night-spark" style="--x:6.40%;--y:61.5%;--mx:9%;--my:55%;--delay:8s"></span>
+    <span class="night-spark" style="--x:79.6%;--y:47.2%;--mx:92%;--my:48%;--delay:10s"></span>
+    <span class="night-spark" style="--x:30%;--y:72%;--mx:33%;--my:69%;--delay:12s"></span>
+    <span class="night-spark" style="--x:93.54%;--y:28.69%;--mx:80%;--my:65%;--delay:14s"></span>
+  </div>
+</div>
+<main>
+<header><button type="button" class="theme-toggle" title="다음 배경 테마로 바꾸기" aria-label="타로 첫걸음 · 다음 배경 테마로 바꾸기"><span>✦ 타로 첫걸음</span><span class="theme-name" id="theme-name" aria-live="polite">별자리의 밤</span></button><nav aria-label="학습 메뉴"><button data-view="intro" aria-pressed="true">기초 이해</button><button data-view="cards" aria-pressed="false">카드 도감</button><button data-view="quiz" aria-pressed="false">복습 퀴즈</button><button data-view="daily" aria-pressed="false">오늘의 카드</button><button data-view="reading" aria-pressed="false">질문형 리딩</button></nav></header>
+<section id="intro" tabindex="-1">
+<div class="hero"><div><div class="accent">라이더–웨이트–스미스 덱 입문</div><h1>한 장씩 배우는 타로</h1><p>덱의 구조를 익히고, 카드 속 그림을 키워드와 연결해 보세요.</p><button class="primary" data-view="cards">메이저 카드 살펴보기</button></div><figure class="hero-card"><img src="media/card-17.webp" alt="별 아래에서 두 물병을 기울이는 인물"><figcaption>별 · 희망과 회복</figcaption></figure></div>
+<div class="grid">
+<article class="panel"><h2>78장은 어떻게 나뉘나요?</h2><p>메이저 아르카나 22장은 시작과 변화 같은 큰 주제를 다룹니다. 마이너 아르카나 56장은 네 가지 수트로 나뉩니다. 각 수트는 에이스부터 10까지의 카드와 시종·기사·여왕·왕으로 구성됩니다.</p></article>
+<article class="panel"><h2>네 가지 수트</h2><p><strong class="suit-wands">완드</strong> — 의욕과 행동<br><strong class="suit-cups">컵</strong> — 감정과 관계<br><strong class="suit-swords">소드</strong> — 생각과 갈등<br><strong class="suit-pentacles">펜타클</strong> — 일, 자원, 생활</p></article>
+<article class="panel"><h2>그림부터 읽어 보세요</h2><p>먼저 눈에 띄는 사물과 인물의 행동을 말해 보세요. 예를 들어 은둔자가 든 등불은 어두운 곳을 비춥니다. 이 장면을 ‘혼자 생각하며 방향을 찾는 시간’으로 연결할 수 있어요.</p></article>
+</div>
+<p>도감에서는 타로 78장의 정방향과 역방향을 함께 살펴봅니다. 퀴즈는 정방향 키워드를 복습합니다. 카드 해석은 전통과 질문의 맥락에 따라 달라집니다.</p>
+</section>
+<section id="cards" tabindex="-1" hidden><h1>카드 도감</h1><p>그림과 키워드를 함께 읽어 보세요. 카드 그림이나 ‘자세히 읽기’를 누르면 상세 해설이 열려요.</p><div class="study-range"><label for="deck-range">카드 종류</label><select id="deck-range"></select><p id="deck-count" role="status"></p></div><div id="deck" class="grid"></div></section>
+<section id="quiz" tabindex="-1" hidden><h1>복습 퀴즈</h1><div class="study-range"><label for="quiz-range">출제 범위</label><select id="quiz-range"></select></div><div id="quiz-body" class="panel"></div></section>
+<section id="daily" tabindex="-1" hidden>
+  <div class="daily-heading"><p class="daily-date" id="daily-date"></p><h1>오늘의 카드</h1></div>
+  <form id="daily-name-form" class="daily-name-form">
+    <label for="daily-name">카드를 뽑을 이름</label>
+    <input id="daily-name" type="text" autocomplete="off" maxlength="32" required placeholder="이름이나 별명">
+    <button type="submit" class="primary">이 이름으로 보기</button>
+  </form>
+  <div class="daily-draw" hidden>
+    <p id="daily-instruction">세 장 중 마음이 가는 카드 한 장을 골라보세요.</p>
+    <div class="daily-choices" role="group" aria-label="오늘의 카드 고르기">
+      <button type="button" class="daily-card" aria-label="왼쪽 카드 뽑기"><span class="daily-card-inner"><span class="daily-card-face daily-card-back" aria-hidden="true"></span><span class="daily-card-face daily-card-front"></span></span></button>
+      <button type="button" class="daily-card" aria-label="가운데 카드 뽑기"><span class="daily-card-inner"><span class="daily-card-face daily-card-back" aria-hidden="true"></span><span class="daily-card-face daily-card-front"></span></span></button>
+      <button type="button" class="daily-card" aria-label="오른쪽 카드 뽑기"><span class="daily-card-inner"><span class="daily-card-face daily-card-back" aria-hidden="true"></span><span class="daily-card-face daily-card-front"></span></span></button>
+    </div>
+    <div id="daily-result" class="panel daily-result" hidden></div>
+  </div>
+</section>
+<section id="reading" tabindex="-1" hidden>
+  <h1>질문형 타로 리딩</h1>
+  <p>고민을 한 문장으로 적고, 세 장의 카드로 지금의 상황과 다음 행동을 살펴보세요.</p>
+  <form class="panel reading-form" id="reading-form">
+    <label for="reading-topic">질문 주제</label>
+    <select id="reading-topic" required>
+      <option value="" selected disabled>주제를 선택해 주세요</option>
+    </select>
+    <fieldset class="reading-subtopics" id="reading-subtopics" hidden>
+      <legend>세부 항목</legend>
+      <div class="reading-chips" id="reading-chips"></div>
+    </fieldset>
+    <div class="reading-question-fields" id="reading-question-fields" hidden>
+      <label for="reading-question">어떤 질문을 살펴볼까요?</label>
+      <textarea id="reading-question" required disabled maxlength="220" rows="3"></textarea>
+      <div class="reading-actions"><button type="submit" class="primary">카드 세 장 뽑기</button><button type="reset">새 질문 쓰기</button></div>
+    </div>
+  </form>
+  <div class="reading-fan" id="reading-fan" aria-hidden="true"><span class="fan-deck"></span></div>
+  <div class="reading-result" id="reading-result" hidden>
+    <h2 tabindex="-1">세 장의 리딩</h2>
+    <p class="reading-prompt" id="reading-prompt"></p>
+    <p class="reading-status" id="reading-status" role="status"></p>
+    <div class="reading-grid" id="reading-spread"></div>
+    <div class="reading-notes" id="reading-notes"></div>
+    <div class="panel reading-reflection" id="reading-finish" hidden><strong>마지막으로 생각해 볼 질문</strong><p id="reading-reflection"></p></div>
+  </div>
+</section>
+<dialog class="lesson" aria-labelledby="lesson-title">
+<div class="lesson-header">
+<div class="lesson-hero">
+  <div class="lesson-picker">
+    <button type="button" data-step="-1" aria-label="이전 카드"><span aria-hidden="true">❮</span></button>
+    <div class="lesson-art"></div>
+    <button type="button" data-step="1" aria-label="다음 카드"><span aria-hidden="true">❯</span></button>
+  </div>
+  <div class="lesson-copy">
+    <div class="lesson-heading" aria-live="polite" aria-atomic="true">
+      <h2 id="lesson-title"></h2>
+      <p class="lesson-keywords"></p>
+    </div>
+    <div class="lesson-summary"><strong>카드 설명</strong><p></p></div>
+  </div>
+</div>
+<form class="lesson-close" method="dialog"><button autofocus>닫기</button></form>
+</div>
+<div class="lesson-body" role="region" aria-label="카드 해설" tabindex="0"></div>
+</dialog>
+<footer class="references" aria-labelledby="references-title">
+  <h2 id="references-title">참고문헌 및 이미지 출처</h2>
+  <ol>
+    <li>Waite, A. E. <a href="https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot"><cite>The Pictorial Key to the Tarot</cite></a>. 타로 해설 원전.</li>
+    <li>Smith, P. C. (1910). <a href="https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck"><cite>Rider–Waite–Smith Tarot</cite></a>. 카드 삽화, Wikimedia Commons.</li>
+    <li>타로 첫걸음. 배경 테마와 카드 뒷면 일러스트.</li>
+  </ol>
+</footer>
+</main>
+<script src="lessons.js"></script>
+<script src="minor-cards.js"></script>
+<script src="reading-topics.js"></script>
+<script>
+const cards = [
+['바보','새로운 출발','벼랑 끝에서 시선을 위로 향한 여행자가 작은 짐을 들고 있습니다.'],
+['마법사','자원의 활용','탁자 위에 네 수트의 도구가 놓여 있습니다.'],
+['여사제','직관','두 기둥 사이에 앉아 두루마리를 들고 있습니다.'],
+['여황제','풍요와 돌봄','여황제 주변에 밀밭이 펼쳐져 있습니다.'],
+['황제','질서와 책임','숫양 머리로 장식된 돌 왕좌에 앉아 있습니다.'],
+['교황','전통과 가르침','두 사람이 스승 앞에 있고 그 사이에 열쇠가 교차합니다.'],
+['연인','가치에 따른 선택','두 사람 위로 날개 달린 존재가 두 팔을 펼칩니다.'],
+['전차','의지와 전진','전차 앞에 색이 다른 두 스핑크스가 있습니다.'],
+['힘','부드러운 용기','인물이 사자의 입에 손을 대고 있습니다.'],
+['은둔자','내면 탐색','홀로 높은 곳에서 등불을 들어 올립니다.'],
+['운명의 수레바퀴','변화의 순환','커다란 바퀴 주변에 여러 존재가 배치돼 있습니다.'],
+['정의','공정한 판단','한 손에는 저울을, 다른 손에는 검을 들고 있습니다.'],
+['매달린 사람','관점 전환','한 발로 거꾸로 매달린 인물의 얼굴은 평온합니다.'],
+['죽음','끝과 전환','해골 기사가 지나가고 멀리 해가 보입니다.'],
+['절제','균형과 조율','날개 달린 인물이 두 잔 사이에서 물을 옮깁니다.'],
+['악마','속박과 집착','두 사람의 목에 느슨한 사슬이 걸려 있습니다.'],
+['탑','갑작스러운 붕괴','번개를 맞은 탑에서 왕관과 사람들이 떨어집니다.'],
+['별','희망과 회복','별빛 아래에서 한 사람이 땅과 물 위에 물을 붓습니다.'],
+['달','불확실성','달 아래 두 탑 사이로 길이 멀리 이어집니다.'],
+['태양','기쁨과 활력','밝은 햇빛 아래 아이가 흰 말을 타고 있습니다.'],
+['심판','성찰과 각성','나팔 소리에 사람들이 일어나 팔을 뻗습니다.'],
+['세계','완성과 통합','화환 안의 인물을 네 모서리의 존재들이 둘러쌉니다.']
+];
+function cardImage(index, clue, lazy = false) {
+  return '<img class="card-art" src="media/card-' + index + '.webp" alt="' + clue +
+    '"' + (lazy ? ' loading="lazy"' : '') + '>';
+}
+function cardArt(index, clue) {
+  return '<a href="media/card-' + index + '.webp" target="_blank" rel="noopener" aria-label="' +
+    cards[index][0] + ' 카드 그림 크게 보기 (새 탭)">' + cardImage(index, clue) + '</a>';
+}
+
+const englishNames = ["The Fool","The Magician","The High Priestess","The Empress","The Emperor","The Hierophant","The Lovers","The Chariot","Strength","The Hermit","Wheel of Fortune","Justice","The Hanged Man","Death","Temperance","The Devil","The Tower","The Star","The Moon","The Sun","Judgement","The World"];
+const extraKeywords = ["자유, 모험, 가능성, 순수함, 도전","의지, 기술, 집중, 실행","관찰, 침묵, 내면의 감각","성장, 창조, 양육","안정, 기준, 권한","배움, 관습, 공동체","관계, 조화, 가치관","추진력, 방향, 자기 통제","인내, 침착함, 자기 조절","성찰, 고독, 신중함","전환점, 흐름, 적응","사실, 균형, 책임","멈춤, 기다림, 내려놓기","마무리, 변화, 재출발","절충, 속도 조절, 지속성","의존, 유혹, 습관","충격, 깨달음, 재정비","영감, 가능성, 치유","불안, 모호함, 꿈","명료함, 자신감, 성장","자각, 재평가, 새로운 응답","성취, 마무리, 연결"];
+const descriptions = [
+  "바보는 정해진 길을 벗어나 처음 발을 내딛는 순간을 보여줘요. 작은 보따리를 멘 여행자의 설렘과 벼랑이라는 위험을 함께 보면, 호기심에 따르면서도 발밑을 살피는 카드로 읽을 수 있어요.",
+  "마법사는 생각을 손에 잡히는 결과로 만드는 카드예요. 탁자 위 네 가지 도구를 보며, 가진 기술과 자원 중 무엇을 조합해 첫 결과물을 만들지 생각해 볼 수 있어요.",
+  "여사제는 답을 서두르지 않고 아직 드러나지 않은 단서를 살피는 카드예요. 두 기둥 사이에 앉은 인물처럼 잠시 멈춰, 확인한 사실과 마음에 남는 느낌을 살펴보세요.",
+  "여황제는 자라날 것을 돌보는 카드예요. 풍성한 밀밭을 보며, 사람이나 아이디어에 필요한 시간과 환경을 어떻게 마련할지 생각해 볼 수 있어요.",
+  "황제는 지켜야 할 기준을 마련하고 책임지는 모습을 보여줘요. 돌 왕좌가 인물을 받치듯, 분명한 규칙과 역할은 일이 흔들릴 때 버팀목이 될 수 있어요.",
+  "교황은 배움을 전하고 공동체의 기준을 익히는 카드예요. 스승을 찾거나 전통을 따를 때, 그 방식이 생긴 이유까지 살펴보는 데 초점을 둘 수 있어요.",
+  "연인은 관계 속에서 무엇을 중요하게 여기는지 묻는 카드예요. 두 사람의 만남을 보며 서로 다른 가치와 원하는 방향을 어떻게 맞출지 생각해 보세요.",
+  "전차는 서로 다른 힘을 한 방향으로 모아 전진하는 카드예요. 전차 앞의 두 스핑크스처럼 여러 욕구가 엇갈릴 때, 갈 곳을 먼저 정하는 장면으로 읽을 수 있어요.",
+  "힘은 큰 감정이나 충동을 차분하게 다루는 모습을 보여줘요. 사자 가까이 손을 둔 인물에게서, 단호함을 유지하면서도 부드럽게 대응하는 태도를 읽을 수 있어요.",
+  "은둔자는 잠시 혼자 생각하며 방향을 찾는 카드예요. 등불로 가까운 길을 살피듯, 멀리 내다보기 어려울 때 지금 확인할 한 걸음에 집중할 수 있어요.",
+  "운명의 수레바퀴는 흐름이 바뀌는 순간을 보여줘요. 바퀴가 돌면 자리도 달라지듯, 달라진 조건을 살피고 내 대응을 조정하는 카드로 읽을 수 있어요.",
+  "정의는 사실을 저울에 올려놓고 선택의 결과를 책임지는 카드예요. 공정하게 판단하려면 누구에게나 적용할 수 있는 기준을 먼저 세워 보세요.",
+  "매달린 사람은 잠시 멈춰 익숙한 문제를 다른 각도에서 보는 카드예요. 거꾸로 매달린 자세를 보며, 행동을 더하기 전에 어떤 전제를 바꿔 볼지 생각해 보세요.",
+  "죽음은 한 단계가 끝나고 다음 단계로 옮겨가는 전환을 상징해요. 이미 역할을 다한 습관이나 관계 방식을 돌아보고, 다음에 무엇을 이어갈지 생각해 볼 수 있어요.",
+  "절제는 서로 다른 요소를 서서히 섞어 적당한 균형을 찾는 카드예요. 두 잔 사이로 흐르는 물처럼, 작은 조정을 반복하며 지속할 수 있는 방식을 찾아보세요.",
+  "악마는 강한 끌림이나 익숙한 습관이 선택에 어떤 영향을 주는지 묻는 카드예요. 느슨한 사슬을 보며, 반복하고 있지만 다른 선택도 가능한 행동을 찾아볼 수 있어요.",
+  "탑은 오래 유지된 구조가 갑자기 흔들리는 장면을 보여줘요. 번개에 무너지는 탑처럼 전제가 깨졌을 때, 당장 챙길 것과 다시 세울 것을 살피는 카드예요.",
+  "별은 어려움을 지나 다시 회복의 방향을 잡는 카드예요. 땅과 물에 붓는 두 물병을 보며, 희망을 일상에서 반복할 수 있는 작은 행동과 연결해 보세요.",
+  "달은 앞길이 뚜렷하지 않을 때 느끼는 불안과 궁금증을 보여줘요. 달빛 아래 길이 멀리 이어지듯, 눈앞에 보이는 사실부터 하나씩 확인하는 카드로 읽을 수 있어요.",
+  "태양은 상황이 환해지고 기쁨과 에너지를 나누는 카드예요. 흰 말을 탄 아이처럼 성과를 솔직히 기뻐하고, 무엇이 성장에 도움이 됐는지 돌아보세요.",
+  "심판은 지나온 선택을 돌아보고 새롭게 응답하는 카드예요. 나팔 소리에 일어나는 사람들처럼, 과거에서 배운 것을 지금의 행동에 반영하는 장면으로 볼 수 있어요.",
+  "세계는 여러 경험을 하나로 모아 한 주기를 마치는 카드예요. 화환이 닫힌 모양을 이루듯, 끝맺음을 인정하고 배운 것을 다음 단계에 가져갈 수 있어요."
+];
+const suits = [
+  { key: 'wands', name: '완드', english: 'Wands' },
+  { key: 'cups', name: '컵', english: 'Cups' },
+  { key: 'swords', name: '소드', english: 'Swords' },
+  { key: 'pentacles', name: '펜타클', english: 'Pentacles' }
+];
+const majorCount = cards.length;
+const ranks = ['Ace','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Page','Knight','Queen','King'];
+const koreanRanks = ['에이스','2','3','4','5','6','7','8','9','10','시종','기사','여왕','왕'];
+const groups = cards.map(() => 'major');
+minorCards.forEach((card, index) => {
+  const suit = suits[Math.floor(index / ranks.length)];
+  const rank = index % ranks.length;
+  cards.push([suit.name + ' ' + koreanRanks[rank], card.meaning, card.clue]);
+  englishNames.push(ranks[rank] + ' of ' + suit.english);
+  groups.push(suit.key);
+  extraKeywords.push(card.keywords);
+  descriptions.push(card.clue);
+  lessons.push({
+    symbols: [[card.symbol, card.interpretation]],
+    relation: card.relation,
+    work: card.work,
+    choice: card.choice,
+    upright: card.upright,
+    reversed: card.reversed,
+    question: card.question
+  });
+});
+const ranges = [
+  ['all', '전체 78장'], ['major', '메이저 22장'], ['minor', '마이너 56장'],
+  ...suits.map(suit => [suit.key, suit.name + ' 14장'])
+];
+const deckRange = document.querySelector('#deck-range');
+const quizRange = document.querySelector('#quiz-range');
+for (const select of [deckRange, quizRange]) {
+  for (const [value, name] of ranges) select.add(new Option(name, value));
+}
+function matchesRange(index, range) {
+  if (range === 'all') return true;
+  if (range === 'minor') return index >= majorCount;
+  return groups[index] === range;
+}
+const cardLabel = index => index < majorCount ? index + '. ' + cards[index][0] : cards[index][0];
+const suitClass = index => index < majorCount ? '' : 'suit-' + groups[index];
+const deck = document.querySelector('#deck');
+cards.forEach(([name, meaning, clue], index) => {
+  const card = document.createElement('article');
+  card.className = 'panel study-card';
+  card.innerHTML = '<button class="study-art" type="button" aria-haspopup="dialog" aria-label="' +
+    name + ' 카드 상세 열기">' + cardImage(index, clue, true) + '</button><div><h2 class="' +
+    suitClass(index) + '">' + cardLabel(index) + '</h2><strong class="accent">' + meaning + '</strong><p>' + clue +
+    '</p><button type="button" aria-haspopup="dialog" aria-label="' + name +
+    ' 카드 자세히 읽기">자세히 읽기</button></div>';
+  card.querySelectorAll('button').forEach(button => { button.onclick = () => openLesson(index); });
+  deck.append(card);
+});
+
+const deckCount = document.querySelector('#deck-count');
+let visibleCards = [];
+function updateDeck() {
+  visibleCards = [];
+  Array.from(deck.children).forEach((element, index) => {
+    const visible = matchesRange(index, deckRange.value);
+    element.hidden = !visible;
+    if (visible) visibleCards.push(index);
+  });
+  deckCount.textContent = visibleCards.length + '장';
+}
+deckRange.addEventListener('change', updateDeck);
+updateDeck();
+
+const lesson = document.querySelector('.lesson');
+const lessonArt = lesson.querySelector('.lesson-art');
+const lessonTitle = lesson.querySelector('#lesson-title');
+const lessonKeywords = lesson.querySelector('.lesson-keywords');
+const lessonSummary = lesson.querySelector('.lesson-summary p');
+let activeCard = 0;
+const cardNavigation = lesson.querySelectorAll('[data-step]');
+function adjacentCard(step) {
+  const index = visibleCards.indexOf(activeCard);
+  return visibleCards[(index + Number(step) + visibleCards.length) % visibleCards.length];
+}
+cardNavigation.forEach(button => {
+  button.onclick = () => openLesson(adjacentCard(button.dataset.step));
+});
+const lessonBody = lesson.querySelector('.lesson-body');
+function openLesson(index) {
+  const [, meaning, clue] = cards[index];
+  const {symbols, relation, work, choice, upright, reversed, question} = lessons[index];
+  const terms = pairs => pairs.map(([label, description]) =>
+    '<dt>' + label + '</dt><dd>' + description + '</dd>').join('');
+
+  activeCard = index;
+  cardNavigation.forEach(button => {
+    const neighbor = adjacentCard(button.dataset.step);
+    const label = cardLabel(neighbor);
+    const direction = button.dataset.step === '-1' ? '이전 카드' : '다음 카드';
+    button.setAttribute('aria-label', direction + ' ' + label);
+  });
+  lessonArt.innerHTML = cardArt(index, clue);
+  lessonTitle.className = suitClass(index);
+  lessonTitle.innerHTML = cardLabel(index) + ' - <span lang="en">' + englishNames[index] + '</span>';
+  lessonKeywords.textContent = meaning + ', ' + extraKeywords[index];
+  lessonSummary.textContent = descriptions[index];
+  lessonBody.innerHTML = `
+    <h3>그림 속에서 무엇을 볼까요?</h3>
+    <dl>${terms(symbols)}</dl>
+    <h3>질문이 달라지면 해석도 달라져요</h3>
+    <dl>${terms([['관계', relation], ['일·공부', work], ['선택', choice]])}</dl>
+    <h3>정방향과 역방향</h3>
+    <dl>${terms([['정방향', upright], ['역방향', reversed]])}</dl>
+    <div class="lesson-question"><strong>연습 질문</strong><p>${question}</p></div>`;
+  if (!lesson.open) lesson.showModal();
+  lessonBody.scrollTop = 0;
+}
+
+function shuffle(items) {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [result[index], result[other]] = [result[other], result[index]];
+  }
+  return result;
+}
+const daily = document.querySelector('#daily');
+const dailyButtons = Array.from(daily.querySelectorAll('.daily-card'));
+const dailyNameForm = daily.querySelector('#daily-name-form');
+const dailyNameInput = daily.querySelector('#daily-name');
+const dailyPanel = daily.querySelector('.daily-draw');
+const dailyDate = daily.querySelector('#daily-date');
+const dailyInstruction = daily.querySelector('#daily-instruction');
+const dailyResult = daily.querySelector('#daily-result');
+const dailyStorageKey = 'tarot-first-steps.named-draws';
+const koreanWeekdays = ['일','월','화','수','목','금','토'];
+let activeDailyName = '';
+let dailyLedger = {date:'', draws:[]};
+
+function nameKey(name) {
+  return name.trim().replace(/\s+/g, ' ').normalize('NFC').toLowerCase();
+}
+
+function dailyDraws(date) {
+  if (dailyLedger.date !== date) dailyLedger = {date, draws:[]};
+  try {
+    const saved = JSON.parse(localStorage.getItem(dailyStorageKey));
+    if (saved?.date === date && Array.isArray(saved.draws)) {
+      const merged = new Map(dailyLedger.draws.map(draw => [draw.name, draw]));
+      for (const draw of saved.draws) {
+        if (typeof draw?.name === 'string' && Number.isInteger(draw.index) && cards[draw.index] &&
+            Number.isInteger(draw.slot) && dailyButtons[draw.slot]) merged.set(draw.name, draw);
+      }
+      dailyLedger.draws = Array.from(merged.values());
+    }
+  } catch {
+    // Keep results in memory while this page is open if storage is unavailable.
+  }
+  return dailyLedger.draws;
+}
+
+function koreaToday() {
+  return new Date(new Date().getTime() + 9 * 60 * 60 * 1000);
+}
+
+function renderDaily(date, draw) {
+  const weekday = koreanWeekdays[date.getUTCDay()];
+  dailyDate.textContent = date.getUTCFullYear() + '년 ' + (date.getUTCMonth() + 1) +
+    '월 ' + date.getUTCDate() + '일 ' + weekday + '요일';
+  dailyPanel.hidden = !activeDailyName;
+  dailyButtons.forEach((button, slot) => {
+    const revealed = draw?.slot === slot;
+    button.disabled = Boolean(draw);
+    button.classList.toggle('is-revealed', revealed);
+    button.querySelector('.daily-card-front').innerHTML = revealed ? cardImage(draw.index, cards[draw.index][2]) : '';
+  });
+  dailyInstruction.textContent = draw
+    ? activeDailyName + ' 님이 오늘 고른 카드예요.'
+    : activeDailyName + ' 님, 세 장 중 마음이 가는 카드 한 장을 골라보세요.';
+  dailyResult.hidden = !draw;
+  if (!draw) {
+    dailyResult.replaceChildren();
+    return;
+  }
+  const {index} = draw;
+  dailyResult.innerHTML = `
+    <h2 tabindex="-1" class="${suitClass(index)}">${cardLabel(index)} - <span lang="en">${englishNames[index]}</span></h2>
+    <p class="accent"><strong>${cards[index][1]}, ${extraKeywords[index]}</strong></p>
+    <p>${lessons[index].upright}</p>
+    <div class="daily-question"><strong>오늘의 질문</strong><p>${lessons[index].question}</p></div>`;
+}
+
+function openDaily() {
+  const date = koreaToday();
+  const day = date.toISOString().slice(0, 10);
+  const draw = activeDailyName ? dailyDraws(day).find(item => item.name === nameKey(activeDailyName)) : null;
+  renderDaily(date, draw);
+}
+
+dailyNameInput.addEventListener('input', () => dailyNameInput.setCustomValidity(''));
+dailyNameForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = dailyNameInput.value.trim().replace(/\s+/g, ' ');
+  if (!name) {
+    dailyNameInput.setCustomValidity('이름이나 별명을 입력해 주세요.');
+    dailyNameInput.reportValidity();
+    return;
+  }
+  activeDailyName = name;
+  dailyNameInput.value = name;
+  openDaily();
+  const focusTarget = dailyResult.hidden ? dailyButtons[0] : dailyResult.querySelector('h2');
+  focusTarget.focus({preventScroll:true});
+});
+
+dailyButtons.forEach((button, slot) => {
+  button.onclick = () => {
+    const date = koreaToday();
+    const day = date.toISOString().slice(0, 10);
+    if (!activeDailyName) return;
+    const name = nameKey(activeDailyName);
+    const draws = dailyDraws(day);
+    const saved = draws.find(draw => draw.name === name);
+    if (saved) {
+      renderDaily(date, saved);
+      return;
+    }
+    const used = new Set(draws.map(draw => draw.index));
+    const deckIndices = cards.map((_, index) => index);
+    const available = deckIndices.filter(index => !used.has(index));
+    const choices = shuffle(available.length ? available : deckIndices);
+    const draw = {name, slot, index:choices[slot % choices.length]};
+    draws.push(draw);
+    try {
+      localStorage.setItem(dailyStorageKey, JSON.stringify(dailyLedger));
+    } catch {
+      // Keep the draw in memory when browser storage is unavailable.
+    }
+    renderDaily(date, draw);
+    dailyResult.querySelector('h2').focus({preventScroll:true});
+  };
+});
+window.addEventListener('storage', event => {
+  if (event.key === dailyStorageKey && !daily.hidden) openDaily();
+});
+
+const readingForm = document.querySelector('#reading-form');
+const readingQuestion = document.querySelector('#reading-question');
+const readingTopic = document.querySelector('#reading-topic');
+const readingSubtopics = document.querySelector('#reading-subtopics');
+const readingChips = document.querySelector('#reading-chips');
+const readingQuestionFields = document.querySelector('#reading-question-fields');
+const readingResult = document.querySelector('#reading-result');
+const readingPrompt = document.querySelector('#reading-prompt');
+const readingSpread = document.querySelector('#reading-spread');
+const readingFan = document.querySelector('#reading-fan');
+const readingNotes = document.querySelector('#reading-notes');
+const readingStatus = document.querySelector('#reading-status');
+const readingFinish = document.querySelector('#reading-finish');
+const readingReflection = document.querySelector('#reading-reflection');
+const readingPositions = ['현재 상황', '걸림돌', '조언'];
+readingTopics.forEach((topic, index) => readingTopic.add(new Option(topic.label, index)));
+
+function selectReadingSubtopic(item) {
+  readingQuestionFields.hidden = !item;
+  readingQuestion.disabled = !item;
+  readingQuestion.setCustomValidity('');
+  readingQuestion.dataset.example = item?.example ?? '';
+  readingQuestion.placeholder = item ? '예: ' + item.example : '';
+}
+
+readingTopic.addEventListener('change', () => {
+  const topic = readingTopics[readingTopic.value];
+  readingSubtopics.hidden = false;
+  selectReadingSubtopic(null);
+  readingChips.replaceChildren();
+  topic.items.forEach((item, index) => {
+    const label = document.createElement('label');
+    label.className = 'reading-chip';
+    label.style.setProperty('--chip-delay', index * 95 + 'ms');
+    const choice = document.createElement('input');
+    choice.type = 'radio';
+    choice.name = 'reading-subtopic';
+    choice.value = index;
+    choice.required = true;
+    choice.addEventListener('change', () => selectReadingSubtopic(item));
+    const name = document.createElement('span');
+    name.textContent = item.name;
+    label.append(choice, name);
+    readingChips.append(label);
+  });
+});
+
+const fanSize = 19;
+for (let i = 0; i < fanSize; i++) {
+  const t = i / (fanSize - 1);
+  const card = document.createElement('span');
+  card.className = 'fan-card';
+  card.style.setProperty('--x', (9 + 82 * t) + '%');
+  card.style.setProperty('--y', (75 - 48 * Math.sin(t * Math.PI)) + '%');
+  card.style.setProperty('--angle', (-50 + 100 * t) + 'deg');
+  card.style.setProperty('--delay', i * 55 + 'ms');
+  readingFan.append(card);
+}
+
+function dealReading(readings) {
+  readingFan.hidden = true;
+  readingFinish.hidden = true;
+  readingStatus.textContent = '왼쪽부터 한 장씩 눌러 카드를 공개해 보세요.';
+  readingSpread.innerHTML = readings.map(([, index], slot) => `
+    <div class="reading-slot">
+      <h3>${readingPositions[slot]}</h3>
+      <button type="button" class="reading-pick" aria-label="${readingPositions[slot]} 카드 뒤집기" ${slot ? 'disabled' : ''}>
+        <span class="daily-card-inner" aria-hidden="true">
+          <span class="daily-card-face daily-card-back"></span>
+          <span class="daily-card-face daily-card-front">${cardImage(index, cards[index][2])}</span>
+        </span>
+      </button>
+    </div>`).join('');
+  readingNotes.innerHTML = readings.map(([position, index, interpretation]) => `
+    <article class="panel reading-note" tabindex="-1" hidden>
+      <small>${position}</small>
+      <h3 class="${suitClass(index)}">${cardLabel(index)}</h3>
+      <p class="accent">${cards[index][1]}</p>
+      <p>${interpretation}</p>
+    </article>`).join('');
+  const buttons = Array.from(readingSpread.querySelectorAll('button'));
+  const notes = Array.from(readingNotes.children);
+  buttons.forEach((button, slot) => {
+    button.onclick = () => {
+      if (button.disabled) return;
+      button.classList.add('is-revealed');
+      button.disabled = true;
+      button.setAttribute('aria-label', readingPositions[slot] + ' · ' + cardLabel(readings[slot][1]));
+      const revealNote = () => {
+        if (!button.isConnected) return;
+        notes[slot].hidden = false;
+        const next = buttons[slot + 1];
+        if (next) {
+          next.disabled = false;
+          readingStatus.textContent = readingPositions[slot + 1] + ' 카드를 뒤집어 보세요.';
+        } else {
+          readingFinish.hidden = false;
+          readingStatus.textContent = '세 장의 카드를 모두 공개했어요.';
+        }
+        notes[slot].focus({preventScroll:true});
+      };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) revealNote();
+      else setTimeout(revealNote, 850);
+    };
+  });
+  readingResult.hidden = false;
+  buttons[0].focus();
+}
+
+readingQuestion.addEventListener('input', () => readingQuestion.setCustomValidity(''));
+readingQuestion.addEventListener('keydown', event => {
+  if (event.key !== 'Tab' || event.shiftKey || event.altKey || event.ctrlKey ||
+      event.metaKey || event.isComposing || readingQuestion.value.trim()) return;
+  const example = readingQuestion.dataset.example;
+  if (!example) return;
+  readingQuestion.value = example;
+  readingQuestion.setCustomValidity('');
+});
+readingForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const topic = readingTopics[readingTopic.value];
+  const choice = readingChips.querySelector('input:checked');
+  if (!topic || !choice) return;
+  const question = readingQuestion.value.trim();
+  if (!question) {
+    readingQuestion.setCustomValidity('살펴보고 싶은 질문을 적어 주세요.');
+    readingQuestion.reportValidity();
+    return;
+  }
+  const [situation, obstacle, advice] = shuffle(cards.map((_, index) => index)).slice(0, 3);
+  const readings = [
+    ['현재 상황', situation, descriptions[situation]],
+    ['걸림돌', obstacle, lessons[obstacle].reversed],
+    ['조언', advice, lessons[advice][topic.advice] ?? lessons[advice].upright]
+  ];
+  readingPrompt.textContent = question;
+  readingReflection.textContent = lessons[advice].question;
+  dealReading(readings);
+});
+readingForm.addEventListener('reset', () => {
+  readingSubtopics.hidden = true;
+  readingChips.replaceChildren();
+  selectReadingSubtopic(null);
+  readingResult.hidden = true;
+  readingFan.hidden = false;
+  readingSpread.replaceChildren();
+  readingNotes.replaceChildren();
+  readingPrompt.textContent = '';
+  readingReflection.textContent = '';
+  readingTopic.focus();
+});
+
+const quizBody = document.querySelector('#quiz-body');
+let questions, position, score, quizPool;
+function startQuiz() {
+  quizPool = cards.filter((_, index) => matchesRange(index, quizRange.value));
+  questions = shuffle(quizPool).slice(0, 5);
+  position = 0;
+  score = 0;
+  renderQuestion();
+}
+quizRange.addEventListener('change', startQuiz);
+function renderQuestion() {
+  if (position === questions.length) {
+    quizBody.innerHTML = '<h2 tabindex="-1">복습 결과</h2><p>' + questions.length + '문제 중 ' + score + '문제를 맞혔어요.</p><button class="primary">다시 풀기</button>';
+    quizBody.querySelector('button').onclick = startQuiz;
+    quizBody.querySelector('h2').focus();
+    return;
+  }
+  const card = questions[position];
+  const uniqueOptions = new Map();
+  for (const option of shuffle(quizPool)) {
+    if (option[1] !== card[1]) uniqueOptions.set(option[1], option);
+  }
+  const options = shuffle([card, ...Array.from(uniqueOptions.values()).slice(0, 3)]);
+  quizBody.innerHTML = '<p>문제 ' + (position + 1) + ' / ' + questions.length + '</p><div class="quiz-layout">' + cardArt(cards.indexOf(card), card[2]) + '<div><h2 tabindex="-1">‘' + card[0] + '’의 대표 키워드는?</h2><div class="answers"></div><p role="status"></p><button class="primary next" hidden>' + (position + 1 === questions.length ? '결과 보기' : '다음 문제') + '</button></div></div>';
+  const answers = quizBody.querySelector('.answers');
+  const next = quizBody.querySelector('.next');
+  for (const option of options) {
+    const button = document.createElement('button');
+    button.textContent = option[1];
+    button.onclick = () => {
+      if (option === card) score++;
+      for (const choice of answers.children) {
+        choice.disabled = true;
+        if (choice.textContent === card[1]) choice.classList.add('correct');
+      }
+      if (option !== card) button.classList.add('wrong');
+      quizBody.querySelector('[role="status"]').textContent =
+        (option === card ? '정답이에요. ' : '정답은 ‘' + card[1] + '’이에요. ') + card[2];
+      next.hidden = false;
+      next.focus();
+    };
+    answers.append(button);
+  }
+  next.onclick = () => { position++; renderQuestion(); };
+  quizBody.querySelector('h2').focus();
+}
+const themes = [
+  ['constellation', '별자리의 밤'],
+  ['milky-way', '푸른 은하수'],
+  ['crescent', '보랏빛 초승달'],
+  ['aurora', '청록 오로라'],
+  ['horizon', '별비가 내리는 지평선']
+];
+let currentTheme = 0;
+const themeName = document.querySelector('#theme-name');
+document.querySelector('.theme-toggle').addEventListener('click', () => {
+  currentTheme = (currentTheme + 1) % themes.length;
+  const [theme, name] = themes[currentTheme];
+  document.body.dataset.theme = theme;
+  themeName.textContent = name;
+});
+
+document.querySelectorAll('[data-view]').forEach(button => {
+  button.onclick = () => {
+    const view = button.dataset.view;
+    document.querySelectorAll('main > section').forEach(section => { section.hidden = section.id !== view; });
+    document.querySelectorAll('nav button').forEach(tab => tab.setAttribute('aria-pressed', tab.dataset.view === view));
+    document.getElementById(view).focus();
+    if (view === 'quiz' && !questions) startQuiz();
+    if (view === 'daily') openDaily();
+  };
+});
+</script>
+</body>
+</html>
